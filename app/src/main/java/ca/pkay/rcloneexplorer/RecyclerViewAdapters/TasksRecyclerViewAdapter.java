@@ -114,6 +114,10 @@ public class TasksRecyclerViewAdapter extends RecyclerView.Adapter<TasksRecycler
                 break;
         }
 
+        if (holder.wifiOnlyIcon != null) {
+            holder.wifiOnlyIcon.setVisibility(selectedTask.getWifionly() ? View.VISIBLE : View.GONE);
+        }
+
         holder.fileOptions.setOnClickListener(v-> {
             showFileMenu(v, selectedTask);
         });
@@ -216,6 +220,7 @@ public class TasksRecyclerViewAdapter extends RecyclerView.Adapter<TasksRecycler
         final TextView fromPath;
         final ImageButton fileOptions;
         final TextView taskSyncDirection;
+        final ImageView wifiOnlyIcon;
 
         ViewHolder(View itemView) {
             super(itemView);
@@ -229,6 +234,7 @@ public class TasksRecyclerViewAdapter extends RecyclerView.Adapter<TasksRecycler
             this.toPath = view.findViewById(R.id.toPath);
             this.fromPath = view.findViewById(R.id.fromPath);
             this.taskSyncDirection = view.findViewById(R.id.task_sync_direction);
+            this.wifiOnlyIcon = view.findViewById(R.id.task_wifi_only_icon);
             this.fileOptions = view.findViewById(R.id.file_options);
         }
     }

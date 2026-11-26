@@ -52,6 +52,7 @@ import ca.pkay.rcloneexplorer.Items.RemoteItem;
 import ca.pkay.rcloneexplorer.Items.SyncDirectionObject;
 import ca.pkay.rcloneexplorer.rclone.Provider;
 import ca.pkay.rcloneexplorer.util.FLog;
+import ca.pkay.rcloneexplorer.util.RootUtils;
 import ca.pkay.rcloneexplorer.util.SyncLog;
 import es.dmoral.toasty.Toasty;
 import io.github.x0b.safdav.SafAccessProvider;
@@ -421,6 +422,13 @@ public class Rclone {
     }
 
     private Process getRuntimeProcess(String[] command, String[] env) throws IOException {
+        if (RootUtils.isRootGranted(context)) {
+            try {
+                return RootUtils.execRoot(command, env);
+            } catch (IOException e) {
+                FLog.e("rclone", "Error executing rclone as root: " + e.getMessage() + ", falling back to standard execution");
+            }
+        }
         try{
             Runtime.getRuntime().exec(rclone);
         } catch (IOException e){
@@ -751,7 +759,7 @@ public class Rclone {
         String localRemotePath = (remoteItem.isRemoteType(RemoteItem.LOCAL)) ? getLocalRemotePathPrefix(remoteItem, context)  + "/" : "";
         String remoteSection = (remotePath.compareTo("//" + remoteName) == 0) ? remoteName + ":" + localRemotePath : remoteName + ":" + localRemotePath + remotePath;
 
-        ArrayList<String> defaultParameter = new ArrayList<>(Arrays.asList("--transfers", "1", "--stats=500ms", "--stats-log-level", "NOTICE", "--use-json-log"));
+        ArrayList<String> defaultParameter = new ArrayList<>(Arrays.asList("--transfers", "1", "--stats=500ms", "--stats-log-level", "NOTICE", "--use-json-log", "--ignore-errors"));
 
         if (customArgs != null && !customArgs.isEmpty()) {
             if (!isPreview)

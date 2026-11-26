@@ -35,6 +35,7 @@ import ca.pkay.rcloneexplorer.Dialogs.SortDialog;
 import ca.pkay.rcloneexplorer.RecyclerViewAdapters.FilePickerAdapter;
 import ca.pkay.rcloneexplorer.util.ActivityHelper;
 import ca.pkay.rcloneexplorer.util.FLog;
+import ca.pkay.rcloneexplorer.util.RootUtils;
 import de.felixnuesse.ui.BreadcrumbView;
 import es.dmoral.toasty.Toasty;
 
@@ -104,6 +105,8 @@ public class FilePicker extends AppCompatActivity implements FilePickerAdapter.O
         fileList = new ArrayList<>();
         if (null != files) {
             fileList.addAll(Arrays.asList(files));
+        } else if (RootUtils.isRootGranted(this)) {
+            fileList.addAll(RootUtils.listFilesAsRoot(current.getAbsolutePath()));
         }
         sortDirectory();
 
@@ -251,6 +254,8 @@ public class FilePicker extends AppCompatActivity implements FilePickerAdapter.O
             File[] files = current.listFiles();
             if (null != files) {
                 fileList.addAll(Arrays.asList(files));
+            } else if (RootUtils.isRootGranted(this)) {
+                fileList.addAll(RootUtils.listFilesAsRoot(current.getAbsolutePath()));
             }
             sortDirectory();
             filePickerAdapter.setNewData(fileList);
@@ -270,6 +275,8 @@ public class FilePicker extends AppCompatActivity implements FilePickerAdapter.O
         File[] files = file.listFiles();
         if(null != files) {
             fileList.addAll(Arrays.asList(files));
+        } else if (RootUtils.isRootGranted(this)) {
+            fileList.addAll(RootUtils.listFilesAsRoot(file.getAbsolutePath()));
         }
         sortDirectory();
         filePickerAdapter.setNewData(fileList);
@@ -321,6 +328,8 @@ public class FilePicker extends AppCompatActivity implements FilePickerAdapter.O
             File[] files = current.listFiles();
             if (null != files) {
                 fileList.addAll(Arrays.asList(files));
+            } else if (RootUtils.isRootGranted(this)) {
+                fileList.addAll(RootUtils.listFilesAsRoot(current.getAbsolutePath()));
             }
             sortDirectory();
             filePickerAdapter.setNewData(fileList);
@@ -349,7 +358,7 @@ public class FilePicker extends AppCompatActivity implements FilePickerAdapter.O
 
     private void switchStorage(int which) throws IOException {
         File newStorage = new File(availableStorage.get(which));
-        if(!newStorage.canRead()) {
+        if(!RootUtils.isRootGranted(this) && !newStorage.canRead()) {
             throw new IOException("Location not accessible");
         }
         root = current = newStorage;
@@ -357,6 +366,8 @@ public class FilePicker extends AppCompatActivity implements FilePickerAdapter.O
         fileList = new ArrayList<>();
         if (null != files) {
             fileList.addAll(Arrays.asList(files));
+        } else if (RootUtils.isRootGranted(this)) {
+            fileList.addAll(RootUtils.listFilesAsRoot(current.getAbsolutePath()));
         }
         sortDirectory();
         filePickerAdapter.setNewData(fileList);
@@ -546,10 +557,16 @@ public class FilePicker extends AppCompatActivity implements FilePickerAdapter.O
             }
         }
 
+        if (RootUtils.isRootGranted(this)) {
+            if (!storageDirectories.contains("/")) {
+                storageDirectories.add("/");
+            }
+        }
+
         Iterator<String> iterator = storageDirectories.iterator();
         while (iterator.hasNext()){
             File location = new File(iterator.next());
-            if (!location.canRead()) {
+            if (!RootUtils.isRootGranted(this) && !location.canRead()) {
                 iterator.remove();
             }
         }

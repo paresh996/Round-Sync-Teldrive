@@ -346,12 +346,12 @@ class SyncWorker (private var mContext: Context, workerParams: WorkerParameters)
     }
 
     private fun arePreconditionsMet(): Boolean {
-        val connection = WifiConnectivitiyUtil.dataConnection(this.applicationContext)
-        if (mTask.wifionly && connection === WifiConnectivitiyUtil.Connection.METERED) {
-            failureReason = FAILURE_REASON.NO_UNMETERED
-            return false
-        } else if (connection === WifiConnectivitiyUtil.Connection.DISCONNECTED || connection === WifiConnectivitiyUtil.Connection.NOT_AVAILABLE) {
+        if (!WifiConnectivitiyUtil.isConnected(this.applicationContext)) {
             failureReason = FAILURE_REASON.NO_CONNECTION
+            return false
+        }
+        if (mTask.wifionly && !WifiConnectivitiyUtil.isWifiConnected(this.applicationContext)) {
+            failureReason = FAILURE_REASON.NO_UNMETERED
             return false
         }
 
@@ -430,8 +430,11 @@ class SyncWorker (private var mContext: Context, workerParams: WorkerParameters)
                 if(endNotificationAlreadyPosted){
                     return
                 }
-                sConnectivityChanged = true
-                failureReason = FAILURE_REASON.CONNECTIVITY_CHANGED
+                if (mTask.wifionly && !WifiConnectivitiyUtil.isWifiConnected(context)) {
+                    sConnectivityChanged = true
+                    failureReason = FAILURE_REASON.CONNECTIVITY_CHANGED
+                    sRcloneProcess?.destroy()
+                }
             }
         }
 

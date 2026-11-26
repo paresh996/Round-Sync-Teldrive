@@ -78,6 +78,7 @@ import ca.pkay.rcloneexplorer.Services.TriggerService;
 import ca.pkay.rcloneexplorer.util.ActivityHelper;
 import ca.pkay.rcloneexplorer.util.FLog;
 import ca.pkay.rcloneexplorer.util.PermissionManager;
+import ca.pkay.rcloneexplorer.util.RootUtils;
 import ca.pkay.rcloneexplorer.util.SharedPreferencesUtil;
 import de.felixnuesse.extract.updates.UpdateChecker;
 import es.dmoral.toasty.Toasty;
@@ -213,6 +214,7 @@ public class MainActivity extends AppCompatActivity
 
         pinRemotesToDrawer();
         updatePermissionFragmentVisibility();
+        checkAndRequestRootAccess();
         TriggerService triggerService = new TriggerService(context);
         triggerService.queueTrigger();
 
@@ -226,6 +228,19 @@ public class MainActivity extends AppCompatActivity
         if(MAIN_ACTIVITY_START_LOG.equals(getIntent().getAction())){
             startLogFragment();
             navigationView.setCheckedItem(R.id.nav_logs);
+        }
+    }
+
+    private void checkAndRequestRootAccess() {
+        if (!RootUtils.isRootGranted(this)) {
+            RootUtils.requestRootAccess(this, granted -> {
+                if (granted) {
+                    FLog.i(TAG, "Root access granted on startup");
+                    Toasty.success(this, getString(R.string.root_access_granted), Toast.LENGTH_SHORT, true).show();
+                } else {
+                    FLog.w(TAG, "Root access was not granted on startup");
+                }
+            });
         }
     }
 

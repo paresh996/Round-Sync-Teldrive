@@ -18,6 +18,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.Toolbar
+import androidx.preference.PreferenceManager
 import androidx.fragment.app.Fragment
 import ca.pkay.rcloneexplorer.Database.DatabaseHandler
 import ca.pkay.rcloneexplorer.FilePicker
@@ -194,7 +195,9 @@ class TaskActivity : AppCompatActivity(), FolderSelectorCallback{
 
         findViewById<TextView>(R.id.task_title_textfield).text = existingTask?.title
         findViewById<TextView>(R.id.task_custom_args_textfield).text = existingTask?.customArgs ?: ""
-        switchWifi.isChecked = existingTask?.wifionly ?: false
+        val defaultWifiOnly = PreferenceManager.getDefaultSharedPreferences(this)
+            .getBoolean(getString(R.string.pref_key_wifi_only_transfers), false)
+        switchWifi.isChecked = existingTask?.wifionly ?: defaultWifiOnly
         switchMD5sum.isChecked = existingTask?.md5sum ?: false
         switchDeleteExcluded.isChecked = existingTask?.deleteExcluded ?: false
         prepareSyncDirectionDropdown()

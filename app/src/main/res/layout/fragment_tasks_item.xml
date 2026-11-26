@@ -77,6 +77,19 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
+            <ImageView
+                android:id="@+id/task_wifi_only_icon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/transfer_only_on_wifi"
+                android:src="@drawable/ic_wifi"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="@+id/task_sync_direction"
+                app:layout_constraintEnd_toStartOf="@+id/task_sync_direction"
+                app:layout_constraintTop_toTopOf="@+id/task_sync_direction"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
             <TextView
                 android:id="@+id/task_sync_direction"
                 android:layout_width="wrap_content"

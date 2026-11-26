@@ -11,6 +11,7 @@ import android.util.SparseArray;
 import androidx.annotation.IntDef;
 import androidx.preference.PreferenceManager;
 import ca.pkay.rcloneexplorer.util.FLog;
+import ca.pkay.rcloneexplorer.util.RootUtils;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -133,7 +134,16 @@ public class RcloneRcd {
                         "-vvv"));
             }
             parameters.add("rcd");
-            rcd = Runtime.getRuntime().exec(parameters.toArray(new String[0]), getEnv());
+            if (RootUtils.isRootGranted(context)) {
+                try {
+                    rcd = RootUtils.execRoot(parameters.toArray(new String[0]), getEnv());
+                } catch (IOException e) {
+                    FLog.w(TAG, "startRcd: root exec failed, falling back to standard exec", e);
+                    rcd = Runtime.getRuntime().exec(parameters.toArray(new String[0]), getEnv());
+                }
+            } else {
+                rcd = Runtime.getRuntime().exec(parameters.toArray(new String[0]), getEnv());
+            }
         } catch (IOException e) {
             FLog.e(TAG, "startRcd: error", e);
             throw new RuntimeException(e);

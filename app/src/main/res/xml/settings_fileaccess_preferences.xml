@@ -6,6 +6,11 @@
         android:title="@string/pref_saf_enable"
         app:summary="@string/pref_saf_summary" />
     <SwitchPreference
+        android:defaultValue="true"
+        android:key="@string/pref_key_root_access"
+        android:title="@string/pref_root_access_title"
+        app:summary="@string/pref_root_access_summary" />
+    <SwitchPreference
         android:defaultValue="false"
         android:key="@string/pref_key_refresh_local_aliases"
         android:title="@string/pref_enable_local_alias_title"

@@ -14,10 +14,14 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.List;
+
 import ca.pkay.rcloneexplorer.Database.DatabaseHandler;
+import ca.pkay.rcloneexplorer.Items.Task;
 import ca.pkay.rcloneexplorer.R;
 import ca.pkay.rcloneexplorer.RecyclerViewAdapters.TasksRecyclerViewAdapter;
 import ca.pkay.rcloneexplorer.Activities.TaskActivity;
+import ca.pkay.rcloneexplorer.workmanager.SyncManager;
 import es.dmoral.toasty.Toasty;
 import jp.wasabeef.recyclerview.animators.LandingAnimator;
 
@@ -56,7 +60,29 @@ public class TasksFragment extends Fragment {
             startActivity(intent);
         });
 
+        View runAllButton = view.findViewById(R.id.btn_run_all);
+        if (runAllButton != null) {
+            runAllButton.setOnClickListener(v -> runAllTasks());
+        }
+
         return view;
+    }
+
+    private void runAllTasks() {
+        Context context = getContext();
+        if (context == null) return;
+        DatabaseHandler dbHandler = new DatabaseHandler(context);
+        List<Task> tasks = dbHandler.getAllTasks();
+        if (tasks.isEmpty()) {
+            Toasty.info(context, getString(R.string.no_tasks_to_run), Toast.LENGTH_SHORT, true).show();
+            return;
+        }
+        SyncManager sm = new SyncManager(context);
+        for (Task task : tasks) {
+            sm.queue(task);
+        }
+        Toasty.success(context, getString(R.string.running_all_tasks, tasks.size()), Toast.LENGTH_SHORT, true).show();
+    }
     }
 
     @Override

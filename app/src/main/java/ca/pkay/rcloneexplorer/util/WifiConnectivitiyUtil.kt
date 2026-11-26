@@ -18,6 +18,38 @@ class WifiConnectivitiyUtil {
     companion object {
 
         /**
+         * Check if connected to Wi-Fi.
+         */
+        fun isWifiConnected(mContext: Context): Boolean {
+            val connMgr = mContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager? ?: return false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val activeNetwork: Network = connMgr.activeNetwork ?: return false
+                val capabilities = connMgr.getNetworkCapabilities(activeNetwork) ?: return false
+                return capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+            } else {
+                @Suppress("DEPRECATION")
+                val activeNetworkInfo: NetworkInfo? = connMgr.activeNetworkInfo
+                return activeNetworkInfo != null && activeNetworkInfo.isConnected && activeNetworkInfo.type == ConnectivityManager.TYPE_WIFI
+            }
+        }
+
+        /**
+         * Check if internet connection is available.
+         */
+        fun isConnected(mContext: Context): Boolean {
+            val connMgr = mContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager? ?: return false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val activeNetwork: Network = connMgr.activeNetwork ?: return false
+                val capabilities = connMgr.getNetworkCapabilities(activeNetwork) ?: return false
+                return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            } else {
+                @Suppress("DEPRECATION")
+                val activeNetworkInfo: NetworkInfo? = connMgr.activeNetworkInfo
+                return activeNetworkInfo != null && activeNetworkInfo.isConnected
+            }
+        }
+
+        /**
          * Check if wifi is connected. Also respects if wifi is metered.
          */
         @Deprecated("Use dataConnection() instead!")
