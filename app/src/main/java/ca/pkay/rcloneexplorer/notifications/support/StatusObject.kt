@@ -223,13 +223,22 @@ class StatusObject(var mContext: Context){
         }
     }
 
-    fun getAllErrorMessages(): String{
-        var all = ""
+    fun hasErrors(): Boolean {
+        return mErrorList.isNotEmpty() || (mStats.has("errors") && mStats.optInt("errors", 0) > 0)
+    }
+
+    fun getAllErrorMessages(): String {
+        val sb = StringBuilder()
         mErrorList.forEach {
-            all += it.mErrorMessage + "\n"
-            all += mContext.getString(R.string.status_offendingfile) + it.mErrorObject + "\n"
+            if (it.mErrorMessage.isNotBlank()) {
+                sb.append("• ").append(it.mErrorMessage.trim())
+                if (it.mErrorObject.isNotBlank()) {
+                    sb.append(" (").append(it.mErrorObject.trim()).append(")")
+                }
+                sb.append("\n")
+            }
         }
-        return all
+        return sb.toString().trim()
     }
 
     override fun toString(): String {

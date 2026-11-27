@@ -201,7 +201,9 @@ class SyncWorker (private var mContext: Context, workerParams: WorkerParameters)
                         ))
                     } catch (e: JSONException) {
                         FLog.e(TAG, "SyncService-Error: the offending line: $line")
-                        //FLog.e(TAG, "onHandleIntent: error reading json", e)
+                        if (line.isNotBlank() && (line.contains("ERROR", ignoreCase = true) || line.contains("Failed", ignoreCase = true) || line.contains("Can't", ignoreCase = true) || line.contains("Error", ignoreCase = true))) {
+                            statusObject.mErrorList.add(ca.pkay.rcloneexplorer.notifications.support.ErrorObject("", line))
+                        }
                     }
                 }
             } catch (e: InterruptedIOException) {
@@ -210,7 +212,10 @@ class SyncWorker (private var mContext: Context, workerParams: WorkerParameters)
                 FLog.e(TAG, "onHandleIntent: error reading stdout", e)
             }
             try {
-                localProcessReference.waitFor()
+                val exitCode = localProcessReference.waitFor()
+                if (exitCode != 0 && failureReason == FAILURE_REASON.NO_FAILURE) {
+                    failureReason = FAILURE_REASON.RCLONE_ERROR
+                }
             } catch (e: InterruptedException) {
                 FLog.e(TAG, "onHandleIntent: error waiting for process", e)
             }
@@ -229,6 +234,10 @@ class SyncWorker (private var mContext: Context, workerParams: WorkerParameters)
         }
 
         val notificationId = System.currentTimeMillis().toInt()
+
+        if (failureReason == FAILURE_REASON.NO_FAILURE && statusObject.hasErrors()) {
+            failureReason = FAILURE_REASON.RCLONE_ERROR
+        }
 
         var content = mContext.getString(R.string.operation_failed_unknown, mTitle)
         when (failureReason) {
@@ -255,7 +264,11 @@ class SyncWorker (private var mContext: Context, workerParams: WorkerParameters)
                 content = mContext.getString(R.string.operation_failed_no_connection, mTitle)
             }
             FAILURE_REASON.RCLONE_ERROR -> {
-                content = mContext.getString(R.string.operation_failed_unknown_rclone_error, mTitle)
+                content = if (statusObject.getTotalTransfers() > 0) {
+                    mContext.getString(R.string.operation_completed_with_errors, mTitle, statusObject.getTotalTransfers())
+                } else {
+                    mContext.getString(R.string.operation_failed_rclone_errors, mTitle)
+                }
             }
         }
         followupTask(mTask.onFailFollowup)
@@ -274,9 +287,11 @@ class SyncWorker (private var mContext: Context, workerParams: WorkerParameters)
     }
 
     private fun showSuccessNotification(notificationId: Int) {
-        //Todo: Show sync-errors in notification. Also see line 169
-
         var message = generateSuccessMessage(statusObject)
+        val errors = statusObject.getAllErrorMessages()
+        if (errors.isNotEmpty()) {
+            message += "\n\n" + mContext.getString(R.string.sync_errors_header) + "\n" + errors
+        }
         mNotificationManager.showSuccessNotificationOrReport(
             mTitle,
             message,
@@ -320,16 +335,10 @@ class SyncWorker (private var mContext: Context, workerParams: WorkerParameters)
 
     private fun showFailNotification(notificationId: Int, content: String, wasCancelled: Boolean = false) {
         var text = content
-        //Todo: check if we should also add errors on success
         statusObject.printErrors()
         val errors = statusObject.getAllErrorMessages()
         if (errors.isNotEmpty()) {
-            text += """
-                        
-                        
-                        
-                        ${statusObject.getAllErrorMessages()}
-                        """.trimIndent()
+            text += "\n\n" + mContext.getString(R.string.sync_errors_header) + "\n" + errors
         }
 
         var notifyTitle = mContext.getString(R.string.operation_failed)

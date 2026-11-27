@@ -1,6 +1,9 @@
 package ca.pkay.rcloneexplorer.Activities
 
 import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -18,8 +21,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.Toolbar
-import androidx.preference.PreferenceManager
 import androidx.fragment.app.Fragment
+import androidx.preference.PreferenceManager
 import ca.pkay.rcloneexplorer.Database.DatabaseHandler
 import ca.pkay.rcloneexplorer.FilePicker
 import ca.pkay.rcloneexplorer.Fragments.FolderSelectorCallback
@@ -182,11 +185,20 @@ class TaskActivity : AppCompatActivity(), FolderSelectorCallback{
                 remoteItem, task.localPath, task.remotePath,
                 task.direction, task.md5sum, filterList, task.deleteExcluded, task.customArgs)
 
-            AlertDialog.Builder(this)
+            val dialog = AlertDialog.Builder(this)
                 .setTitle("rclone command")
                 .setMessage(preview)
                 .setPositiveButton("OK", null)
+                .setNeutralButton(R.string.copy) { _, _ ->
+                    copyCommandToClipboard(preview)
+                }
                 .show()
+
+            dialog.findViewById<TextView>(android.R.id.message)?.let { messageView ->
+                messageView.setOnClickListener {
+                    copyCommandToClipboard(preview)
+                }
+            }
         }
         createNewFilterButton = findViewById(R.id.task_edit_filter_add_button)
         createNewFilterButton.setOnClickListener {
@@ -239,6 +251,13 @@ class TaskActivity : AppCompatActivity(), FolderSelectorCallback{
             return dbHandler.allFilters
         }
 
+
+    private fun copyCommandToClipboard(command: String) {
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = ClipData.newPlainText("rclone command", command)
+        clipboard.setPrimaryClip(clip)
+        Toasty.info(this, getString(R.string.command_copied_to_clipboard), Toast.LENGTH_SHORT, true).show()
+    }
 
     override fun onSupportNavigateUp(): Boolean {
         finish()

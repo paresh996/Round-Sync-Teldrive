@@ -16,11 +16,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
+import ca.pkay.rcloneexplorer.Activities.TaskActivity;
 import ca.pkay.rcloneexplorer.Database.DatabaseHandler;
 import ca.pkay.rcloneexplorer.Items.Task;
 import ca.pkay.rcloneexplorer.R;
 import ca.pkay.rcloneexplorer.RecyclerViewAdapters.TasksRecyclerViewAdapter;
-import ca.pkay.rcloneexplorer.Activities.TaskActivity;
 import ca.pkay.rcloneexplorer.workmanager.SyncManager;
 import es.dmoral.toasty.Toasty;
 import jp.wasabeef.recyclerview.animators.LandingAnimator;
@@ -82,7 +82,6 @@ public class TasksFragment extends Fragment {
             sm.queue(task);
         }
         Toasty.success(context, getString(R.string.running_all_tasks, tasks.size()), Toast.LENGTH_SHORT, true).show();
-    }
     }
 
     @Override

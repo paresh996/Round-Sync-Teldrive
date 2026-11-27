@@ -87,7 +87,7 @@ class SyncServiceNotifications(var mContext: Context) {
                 NotificationCompat.BigTextStyle().bigText(content)
             )
             .setGroup(OPERATION_FAILED_GROUP)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .addAction(
                 R.drawable.ic_refresh,
                 mContext.getString(R.string.retry_failed_sync),
@@ -132,7 +132,7 @@ class SyncServiceNotifications(var mContext: Context) {
                 NotificationCompat.BigTextStyle().bigText(content)
             )
             .setGroup(OPERATION_FAILED_GROUP)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .addAction(
                 R.drawable.ic_refresh,
                 mContext.getString(R.string.retry_failed_sync),

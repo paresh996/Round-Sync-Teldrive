@@ -630,4 +630,8 @@
     <string name="run_all_tasks">Run All</string>
     <string name="running_all_tasks">Running all %1$d tasks</string>
     <string name="no_tasks_to_run">No tasks to run</string>
+    <string name="command_copied_to_clipboard">Command copied to clipboard</string>
+    <string name="operation_completed_with_errors">%1$s completed with errors (%2$d files transferred)</string>
+    <string name="operation_failed_rclone_errors">Errors occurred during %1$s</string>
+    <string name="sync_errors_header">Errors occurred:</string>
 </resources>
